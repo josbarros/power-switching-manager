@@ -3,10 +3,7 @@ EXTENSION_DIR := $(HOME)/.local/share/gnome-shell/extensions/$(EXTENSION_UUID)
 PACKAGE_FILES := extension.js metadata.json prefs.js constants.js LICENSE README.md \
 ./schemas/org.gnome.shell.extensions.power-switching-manager.gschema.xml 
 
-.PHONY: install uninstall zip test-shell
-
-test-shell: install 
-	@dbus-run-session gnome-shell --devkit --wayland
+.PHONY: install uninstall zip 
 
 install: uninstall
 	@echo "Installing extension to $(EXTENSION_DIR)"
