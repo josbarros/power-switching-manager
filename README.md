@@ -32,7 +32,7 @@ A GNOME Shell extension that automatically switches your theme, screen brightnes
 
 ## Compatibility
 
-- GNOME Shell 45+
+- GNOME Shell 45+, screen brightness support only on 49+
 
 ## Acknowledgments
 
