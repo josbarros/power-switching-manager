@@ -55,7 +55,7 @@ jobs:
         run: |
           curl --fail-with-body --show-error --silent \
             -X POST \
-            -H "Authorization: Token ${{ steps.ego-login.outputs.token }}" \
+            -H "Authorization: Token sdsdsdsdsdsdsdsdsdsdsds" \
             -F "source=@power-switching-manager@joseruibarros.com.zip" \
             -F "shell_license_compliant=true" \
             -F "tos_compliant=true" \
