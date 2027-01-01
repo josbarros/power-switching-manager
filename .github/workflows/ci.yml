@@ -34,6 +34,16 @@ jobs:
       - name: Validate metadata JSON
         run: jq empty metadata.json
 
+  package:
+    name: Build distribution zip
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Create zip
+        run: make zip
+
   schema:
     name: Compile schemas
     runs-on: ubuntu-latest
