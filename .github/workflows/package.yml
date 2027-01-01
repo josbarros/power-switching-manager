@@ -3,7 +3,7 @@ name: Package Extension
 on:
   push:
     tags:
-      - 'v*'
+      - '*'
 
 permissions:
   contents: read
@@ -26,7 +26,7 @@ jobs:
           RELEASE_TAG: ${{ github.ref_name }}
         shell: bash
         run: |
-          tag_version="${RELEASE_TAG#v}"
+          tag_version="$RELEASE_TAG"
           metadata_version="$(jq -er '."version-name"' metadata.json)"
 
           if [[ "$metadata_version" != "$tag_version" ]]; then
