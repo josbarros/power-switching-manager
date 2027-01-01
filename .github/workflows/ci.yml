@@ -24,6 +24,16 @@ jobs:
         run: ${{ steps.get_actionlint.outputs.executable }} -color
         shell: bash
 
+  metadata-json:
+    name: Validate metadata JSON
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Validate metadata JSON
+        run: jq empty metadata.json
+
   schema:
     name: Compile schemas
     runs-on: ubuntu-latest
