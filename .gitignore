@@ -3,3 +3,6 @@ gschemas.compiled
 
 # Distributable archives
 *.zip
+
+# Node.js dependencies used for linting
+node_modules/
