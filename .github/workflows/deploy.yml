@@ -8,15 +8,55 @@ on:
         type: boolean
         default: true
 
+permissions:
+  actions: read
+  contents: read
+
 jobs:
   upload-extension:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v7
+      - name: Require a version tag
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        shell: bash
+        run: |
+          if [[ "$GITHUB_REF_TYPE" != "tag" || "$RELEASE_TAG" != v* ]]; then
+            echo "Select a version tag such as v1.3.0 when running this workflow"
+            exit 1
+          fi
 
-      - name: Create zip
-        run: make zip
+      - name: Find package runs for this commit
+        id: package-run
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_SHA: ${{ github.sha }}
+        shell: bash
+        run: |
+          package_run_id="$(
+            gh run list \
+              --workflow package.yml \
+              --commit "$RELEASE_SHA" \
+              --status success \
+              --limit 1 \
+              --json databaseId,headSha \
+              --jq "map(select(.headSha == \"$RELEASE_SHA\")) | first | .databaseId // empty"
+          )"
+
+          if [[ -z "$package_run_id" ]]; then
+            echo "No successful package run found for commit $RELEASE_SHA"
+            exit 1
+          fi
+
+          echo "run_id=$package_run_id" >> "$GITHUB_OUTPUT"
+
+      - name: Download package artifact
+        uses: actions/download-artifact@v8
+        with:
+          name: extension-package-${{ github.ref_name }}
+          run-id: ${{ steps.package-run.outputs.run_id }}
+          github-token: ${{ github.token }}
+          path: dist
 
       - name: Login to extensions.gnome.org
         id: ego-login
@@ -56,7 +96,7 @@ jobs:
           curl --fail-with-body --show-error --silent \
             -X POST \
             -H "Authorization: Token sdsdsdsdsdsdsdsdsdsdsds" \
-            -F "source=@power-switching-manager@joseruibarros.com.zip" \
+            -F "source=@dist/power-switching-manager@joseruibarros.com.zip" \
             -F "shell_license_compliant=true" \
             -F "tos_compliant=true" \
             https://httpbin.org/post
@@ -67,7 +107,7 @@ jobs:
           curl --fail-with-body --show-error --silent \
             -X POST \
             -H "Authorization: Token ${{ steps.ego-login.outputs.token }}" \
-            -F "source=@power-switching-manager@joseruibarros.com.zip" \
+            -F "source=@dist/power-switching-manager@joseruibarros.com.zip" \
             -F "shell_license_compliant=true" \
             -F "tos_compliant=true" \
             https://extensions.gnome.org/api/v1/extensions

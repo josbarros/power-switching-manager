@@ -1,0 +1,49 @@
+name: Package Extension
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    name: Static checks
+    uses: ./.github/workflows/static-checks.yml
+
+  package:
+    name: Build tagged extension package
+    needs: ci
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Verify tag matches extension version
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        shell: bash
+        run: |
+          tag_version="${RELEASE_TAG#v}"
+          metadata_version="$(jq -er '."version-name"' metadata.json)"
+
+          if [[ "$metadata_version" != "$tag_version" ]]; then
+            echo "Tag version $tag_version does not match metadata version $metadata_version"
+            exit 1
+          fi
+
+      - name: Create zip
+        run: make zip
+
+      - name: Verify zip
+        run: unzip -t power-switching-manager@joseruibarros.com.zip
+
+      - name: Upload package artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: extension-package-${{ github.ref_name }}
+          path: power-switching-manager@joseruibarros.com.zip
+          if-no-files-found: error
+          retention-days: 90
