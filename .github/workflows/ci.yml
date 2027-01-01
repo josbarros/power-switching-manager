@@ -24,6 +24,16 @@ jobs:
         run: ${{ steps.get_actionlint.outputs.executable }} -color
         shell: bash
 
+  schema:
+    name: Compile schemas
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Compile schemas
+        run: glib-compile-schemas --strict schemas
+
   eslint:
     name: ESLint
     runs-on: ubuntu-latest
